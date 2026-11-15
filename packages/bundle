@@ -3,6 +3,7 @@
 cask_args appdir: "/Applications"
 
 tap "anomalyco/tap"
+tap "ardia-browser/tap"
 
 brew "btop"
 brew "fish"
@@ -22,6 +23,7 @@ brew "stow"
 brew "zoxide"
 
 cask "1password"
+cask "ardia-browser/tap/ardia", trusted: true
 cask "claude-code@latest"
 cask "cleanshot"
 cask "discord"
