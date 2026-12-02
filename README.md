@@ -61,7 +61,9 @@ dot update
 
 ## Ioskeley Mono
 
-The terminal font is `IoskeleyMonoTerm Nerd Font Mono`, from the latest release at https://github.com/ahatem/IoskeleyMono (`IoskeleyMono-Term-NerdFont.zip`). Rex is a terminal, so the installer uses the Term build and the single-cell Nerd Font Mono faces. The family name has no space in `IoskeleyMonoTerm`. Starship draws its icons from that font. The installer copies the Normal faces into `~/Library/Fonts` when any of these files is missing. The Nerd archive has no hinted split. `dot doctor` checks only these four.
+Rex uses `OpenMono Nerd`. Starship draws its icons from that font. The faces are `OpenMonoNerd-Regular.ttf`, Bold, Italic, and Bold Italic in `~/Library/Fonts`.
+
+`dot init` and `dot update` still install `IoskeleyMonoTerm Nerd Font Mono` from the latest release at https://github.com/ahatem/IoskeleyMono (`IoskeleyMono-Term-NerdFont.zip`). The installer uses the Term build and the single-cell Nerd Font Mono faces. The family name has no space in `IoskeleyMonoTerm`. It copies the Normal faces into `~/Library/Fonts` when any of these files is missing. The Nerd archive has no hinted split. `dot doctor` checks only these four.
 
 - `IoskeleyMonoTermNerdFontMono-Regular.ttf`
 - `IoskeleyMonoTermNerdFontMono-Bold.ttf`
@@ -70,7 +72,7 @@ The terminal font is `IoskeleyMonoTerm Nerd Font Mono`, from the latest release 
 
 The copy also includes the other Normal weights. SemiCondensed faces and the larger Nerd Font faces stay out. Once the Nerd faces are installed, the plain Term faces from the earlier installer are removed.
 
-Rex uses this family. The font is a Rex app setting, so it lives in `home/.config/rex/macos-defaults.conf` and not in `init.lua`. Relaunch Rex after the font changes.
+The Rex font is an app setting in `home/.config/rex/macos-defaults.conf`, not in `init.lua`. Relaunch Rex after the font changes.
 
 ## Rex
 
