@@ -97,31 +97,36 @@ __font_present() {
   [[ -f "$HOME/Library/Fonts/$name" || -f "/Library/Fonts/$name" ]]
 }
 
-# Rex uses these four faces. The release also includes the other Normal weights.
-__ioskeley_faces() {
+# Rex uses OpenMono Nerd. Editors use the plain OpenMono family.
+# Doctor checks these eight. The installer also copies the other OpenMono widths.
+__openmono_faces() {
   printf '%s\n' \
-    IoskeleyMonoTermNerdFontMono-Regular.ttf \
-    IoskeleyMonoTermNerdFontMono-Bold.ttf \
-    IoskeleyMonoTermNerdFontMono-Italic.ttf \
-    IoskeleyMonoTermNerdFontMono-BoldItalic.ttf
+    OpenMonoNerd-Regular.ttf \
+    OpenMonoNerd-Bold.ttf \
+    OpenMonoNerd-Italic.ttf \
+    OpenMonoNerd-BoldItalic.ttf \
+    OpenMono-Regular.ttf \
+    OpenMono-Bold.ttf \
+    OpenMono-Italic.ttf \
+    OpenMono-BoldItalic.ttf
 }
 
 # The asset name stays the same across releases, so /releases/latest is enough.
-# Term, plus the single-cell Nerd Font Mono faces. Starship draws its icons from these.
-__ioskeley_release_zip_url() {
-  printf '%s\n' 'https://github.com/ahatem/IoskeleyMono/releases/latest/download/IoskeleyMono-Term-NerdFont.zip'
+# OpenMonoAll has OpenMono, OpenMono Nerd, and OpenMono Kinky, each as TTF and WOFF2.
+__openmono_release_zip_url() {
+  printf '%s\n' 'https://github.com/anomalyco/openmono/releases/latest/download/OpenMonoAll.zip'
 }
 
-# Plain Term faces from the earlier installer. Nerd names do not use this prefix.
-__ioskeley_remove_plain_term() {
+# Ioskeley Mono from the earlier installer.
+__openmono_remove_ioskeley() {
   local path removed=0
-  for path in "$HOME/Library/Fonts"/IoskeleyMonoTerm-*.ttf; do
+  for path in "$HOME/Library/Fonts"/IoskeleyMono*.ttf; do
     [[ -f "$path" ]] || continue
     rm -f "$path"
     removed=$((removed + 1))
   done
   if [[ "$removed" -gt 0 ]]; then
-    __info "Removed $removed plain Ioskeley Mono Term face(s)"
+    __info "Removed $removed Ioskeley Mono face(s)"
   fi
 }
 
@@ -158,41 +163,44 @@ __ensure_node() {
   __ok "Node.js default is $version"
 }
 
-# Copies Normal Ioskeley Mono Term Nerd Font Mono faces into ~/Library/Fonts.
-# Skips the download when the four faces are already installed. The Nerd
-# archive has no hinted split. SemiCondensed and the larger Nerd Font faces
-# stay out. Removes the plain Term faces once the Nerd faces are present.
-__install_ioskeley_mono() {
+# Copies OpenMono and OpenMono Nerd TTFs into ~/Library/Fonts.
+# Skips the download when the eight faces are already installed.
+# WOFF2 files and OpenMono Kinky stay in the archive.
+# Removes Ioskeley Mono once the OpenMono faces are present.
+__install_openmono() {
   local face ready=1 dest url tmp
   while IFS= read -r face; do
     if ! __font_present "$face"; then
       ready=0
     fi
-  done < <(__ioskeley_faces)
+  done < <(__openmono_faces)
   if [[ "$ready" -eq 1 ]]; then
     while IFS= read -r face; do
       __ok "$face"
-    done < <(__ioskeley_faces)
-    __ioskeley_remove_plain_term
+    done < <(__openmono_faces)
+    __openmono_remove_ioskeley
     return 0
   fi
   if ! __have curl || ! __have unzip; then
-    __bad "curl and unzip are required to install Ioskeley Mono"
+    __bad "curl and unzip are required to install OpenMono"
     return 1
   fi
   dest="$HOME/Library/Fonts"
   mkdir -p "$dest"
-  url="$(__ioskeley_release_zip_url)"
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/ioskeley-mono.XXXXXX")"
-  __info "Downloading Ioskeley Mono from $url"
-  if ! curl -fsSL -o "$tmp/ioskeley.zip" "$url"; then
-    __bad "Could not download Ioskeley Mono"
+  url="$(__openmono_release_zip_url)"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/openmono.XXXXXX")"
+  __info "Downloading OpenMono from $url"
+  if ! curl -fsSL -o "$tmp/openmono.zip" "$url"; then
+    __bad "Could not download OpenMono"
     rm -rf "$tmp"
     return 1
   fi
-  # Term family, Normal width, Nerd Font Mono. The archive also has NF and SemiCondensed.
-  if ! unzip -q -o -j "$tmp/ioskeley.zip" 'Normal/IoskeleyMonoTermNerdFontMono-*.ttf' -d "$dest"; then
-    __bad "Could not install Ioskeley Mono"
+  # Desktop TTFs. The archive also has WOFF2 and OpenMono Kinky.
+  if ! unzip -q -o -j "$tmp/openmono.zip" \
+    'OpenMono-*/ttf/OpenMono-*.ttf' \
+    'OpenMonoNerd-*/ttf/OpenMonoNerd-*.ttf' \
+    -d "$dest"; then
+    __bad "Could not install OpenMono"
     rm -rf "$tmp"
     return 1
   fi
@@ -205,9 +213,9 @@ __install_ioskeley_mono() {
       __bad "$face is not installed"
       ready=0
     fi
-  done < <(__ioskeley_faces)
+  done < <(__openmono_faces)
   if [[ "$ready" -eq 1 ]]; then
-    __ioskeley_remove_plain_term
+    __openmono_remove_ioskeley
   fi
   [[ "$ready" -eq 1 ]]
 }
@@ -774,9 +782,9 @@ ${BOLD}USAGE${RESET}
   dot <command>
 
 ${BOLD}COMMANDS${RESET}
-  init        Install Homebrew when it is missing, then packages, the Node.js LTS, links, Fish, Grok, Ioskeley Mono, and SSH
-  update      Install missing packages, the Node.js LTS, upgrade formulae, relink configs, install Ioskeley Mono, set up Rex
-  doctor      Check tools, the Node.js default, links, Rex, Git signing, the GitHub signing key, SSH, and Ioskeley Mono
+  init        Install Homebrew when it is missing, then packages, the Node.js LTS, links, Fish, Grok, OpenMono, and SSH
+  update      Install missing packages, the Node.js LTS, upgrade formulae, relink configs, install OpenMono, set up Rex
+  doctor      Check tools, the Node.js default, links, Rex, Git signing, the GitHub signing key, SSH, and OpenMono
   stow        Relink home/ onto ~
   grok        Install Grok with the official installer
   rex         Write Rex app settings, check its config, import Grok Night and Grok Day, set up terminfo
@@ -968,8 +976,8 @@ cmd_init() {
   fi
 
   step=$((step + 1))
-  __step "$step" "$total" "Ioskeley Mono"
-  if __install_ioskeley_mono; then
+  __step "$step" "$total" "OpenMono"
+  if __install_openmono; then
     true
   else
     failed=1
@@ -1047,8 +1055,8 @@ cmd_update() {
     __bad "Could not link configs"
     failed=1
   fi
-  __header "Ioskeley Mono"
-  __install_ioskeley_mono || failed=1
+  __header "OpenMono"
+  __install_openmono || failed=1
   __header "Rex"
   __setup_rex || failed=1
   [[ "$failed" -eq 0 ]]
@@ -1123,7 +1131,7 @@ cmd_doctor() {
       font_missing=1
       failed=1
     fi
-  done < <(__ioskeley_faces)
+  done < <(__openmono_faces)
   if [[ "$font_missing" -eq 1 ]]; then
     __info "Run: dot update"
   fi

@@ -85,9 +85,9 @@ Repo path: `~/Code/.dotfiles`.
 
 ```bash
 # from ~/Code/.dotfiles
-./dot init                # Homebrew when missing, then packages, Node.js LTS, links, Fish login shell, Grok, Ioskeley Mono, SSH
+./dot init                # Homebrew when missing, then packages, Node.js LTS, links, Fish login shell, Grok, OpenMono, SSH
 ./dot init --skip-ssh     # same setup, without the SSH key
-./dot update              # install missing packages, Node.js LTS, upgrade formulae, relink, Ioskeley Mono, Rex
+./dot update              # install missing packages, Node.js LTS, upgrade formulae, relink, OpenMono, Rex
 ./dot ssh                 # GitHub key, client config, signing files
 ./dot doctor              # check this machine
 ./dot packages            # show whether each Brewfile package is installed
@@ -125,5 +125,5 @@ brew bundle --file=packages/bundle
 - `dot ssh` creates `~/.ssh/id_ed25519` with no passphrase, pins GitHub's host keys, writes `~/.ssh/allowed_signers`, and uploads that public key as a GitHub signing key. The private key stays on the machine. Uploading needs `gh` logged in with the `admin:ssh_signing_key` scope.
 - Git signs commits and tags with that public key. `dot doctor` fails when GitHub does not have it as a signing key, because that is what makes commits show as verified. The same key is also the authentication key for SSH pushes. Add it on GitHub as an authentication key, then run `gh auth login`, before pushes and the GitHub CLI work.
 - `git-lfs` is in the Brewfile because `home/.config/git/config` sets `filter.lfs.required`.
-- Rex's terminal font is `OpenMono Nerd`, set in `home/.config/rex/macos-defaults.conf`. The four faces live in `~/Library/Fonts` (`OpenMonoNerd-Regular.ttf`, Bold, Italic, and Bold Italic). The editor face is the plain `OpenMono` family. `dot init` and `dot update` still install Ioskeley Mono Term Nerd Font Mono from the latest `ahatem/IoskeleyMono` release (`IoskeleyMono-Term-NerdFont.zip`) and `dot doctor` still checks those four faces. That installer copies the Normal faces into `~/Library/Fonts` when Regular, Bold, Italic, or Bold Italic is missing, and removes the plain Term faces. The Nerd archive has no hinted split. SemiCondensed faces and the larger Nerd Font faces stay out.
+- Rex's terminal font is `OpenMono Nerd`, set in `home/.config/rex/macos-defaults.conf`. The editor face is the plain `OpenMono` family. `dot init` and `dot update` install both from the latest `anomalyco/openmono` release (`OpenMonoAll.zip`). The installer copies the OpenMono and OpenMono Nerd TTF files into `~/Library/Fonts` when any of the eight checked faces is missing. `dot doctor` checks `OpenMonoNerd-Regular.ttf`, Bold, Italic, and Bold Italic, plus `OpenMono-Regular.ttf`, Bold, Italic, and Bold Italic. The copy also includes the other OpenMono widths and weights. WOFF2 files and OpenMono Kinky stay in the archive. Once those faces are present, the installer removes Ioskeley Mono from `~/Library/Fonts`.
 - Node is installed with `fnm` from the Brewfile. `home/.config/fish/conf.d/fnm.fish` puts the active version on `PATH` in every Fish shell and switches versions on directory change. `dot init` and `dot update` install the latest LTS when that version is missing. `fnm` sets that version as the default only when no default exists. Node builds stay in fnm's directory, outside this repo. Do not install the `node` formula. Do not enable corepack. The Brewfile owns `pnpm`, and corepack would put another `pnpm` ahead of it.

@@ -1,6 +1,6 @@
 # Set up this Mac
 
-This repo configures an Apple Silicon Mac. The `dot` script installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, Ioskeley Mono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`, because `dot` finds its files from the directory that holds the script.
+This repo configures an Apple Silicon Mac. The `dot` script installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, OpenMono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`, because `dot` finds its files from the directory that holds the script.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ This repo configures an Apple Silicon Mac. The `dot` script installs the package
 2. Installs the packages in `packages/bundle` and the latest Node.js LTS.
 3. Links `home/` onto `~`.
 4. Makes Fish the login shell. When the Fish path is missing from `/etc/shells`, it appends the path with `sudo`. When `$SHELL` is not Fish, it runs `chsh -s`. Log out and back in afterward.
-5. Installs Grok, Ioskeley Mono, and the Rex settings.
+5. Installs Grok, OpenMono, and the Rex settings.
 6. Creates `~/.ssh/id_ed25519` with no passphrase when the key is missing, then writes the GitHub SSH client block and uploads the signing key.
 
 `dot link` points `~/.local/bin/dot` at the script and refuses to replace a regular file at that path. Open a new Fish shell afterward. `home/.config/fish/conf.d/brew.fish` adds `/opt/homebrew/bin` and `~/.local/bin` to `PATH`. `dot init` does not write `~/.zprofile` or `config.fish`.
@@ -47,7 +47,7 @@ dot ssh
 dot doctor
 ```
 
-It checks the tools, the links, Rex, Git signing, the GitHub signing key, SSH, and Ioskeley Mono.
+It checks the tools, the links, Rex, Git signing, the GitHub signing key, SSH, and OpenMono.
 
 ## Update
 
@@ -55,22 +55,26 @@ It checks the tools, the links, Rex, Git signing, the GitHub signing key, SSH, a
 dot update
 ```
 
-`dot update` runs `brew update`, installs missing packages and the latest Node.js LTS, upgrades outdated formulae, relinks `home/`, installs Ioskeley Mono when a face is missing, and applies the Rex steps. For an outdated cask it prints the `brew upgrade --cask` command and does not run it.
+`dot update` runs `brew update`, installs missing packages and the latest Node.js LTS, upgrades outdated formulae, relinks `home/`, installs OpenMono when a face is missing, and applies the Rex steps. For an outdated cask it prints the `brew upgrade --cask` command and does not run it.
 
 `dot packages` prints whether each package in `packages/bundle` is installed. It exits with status 1 when one is missing.
 
-## Ioskeley Mono
+## OpenMono
 
-Rex uses `OpenMono Nerd`. Starship draws its icons from that font. The faces are `OpenMonoNerd-Regular.ttf`, Bold, Italic, and Bold Italic in `~/Library/Fonts`.
+Rex uses `OpenMono Nerd`. Starship draws its icons from that font. Editors use the plain `OpenMono` family.
 
-`dot init` and `dot update` still install `IoskeleyMonoTerm Nerd Font Mono` from the latest release at https://github.com/ahatem/IoskeleyMono (`IoskeleyMono-Term-NerdFont.zip`). The installer uses the Term build and the single-cell Nerd Font Mono faces. The family name has no space in `IoskeleyMonoTerm`. It copies the Normal faces into `~/Library/Fonts` when any of these files is missing. The Nerd archive has no hinted split. `dot doctor` checks only these four.
+`dot init` and `dot update` install both from the latest release at https://github.com/anomalyco/openmono (`OpenMonoAll.zip`). The installer copies the TTF files into `~/Library/Fonts` when any of these files is missing. `dot doctor` checks these eight.
 
-- `IoskeleyMonoTermNerdFontMono-Regular.ttf`
-- `IoskeleyMonoTermNerdFontMono-Bold.ttf`
-- `IoskeleyMonoTermNerdFontMono-Italic.ttf`
-- `IoskeleyMonoTermNerdFontMono-BoldItalic.ttf`
+- `OpenMonoNerd-Regular.ttf`
+- `OpenMonoNerd-Bold.ttf`
+- `OpenMonoNerd-Italic.ttf`
+- `OpenMonoNerd-BoldItalic.ttf`
+- `OpenMono-Regular.ttf`
+- `OpenMono-Bold.ttf`
+- `OpenMono-Italic.ttf`
+- `OpenMono-BoldItalic.ttf`
 
-The copy also includes the other Normal weights. SemiCondensed faces and the larger Nerd Font faces stay out. Once the Nerd faces are installed, the plain Term faces from the earlier installer are removed.
+The copy also includes the other OpenMono widths and weights. WOFF2 files and OpenMono Kinky stay in the archive. Once these faces are installed, Ioskeley Mono faces in `~/Library/Fonts` are removed.
 
 The Rex font is an app setting in `home/.config/rex/macos-defaults.conf`, not in `init.lua`. Relaunch Rex after the font changes.
 
