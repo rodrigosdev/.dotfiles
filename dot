@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Setup and checks for this machine. Bash 3.2. Accents are Oscura Midnight.
+# Setup and checks for this machine. Bash 3.2. Accents use the terminal palette.
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
@@ -11,12 +11,13 @@ ALLOWED_SIGNERS="$SSH_DIR/allowed_signers"
 LINK_PATH="$HOME/.local/bin/dot"
 
 if [[ -t 1 ]]; then
-  ACCENT=$'\033[38;2;196;167;231m'
-  OKC=$'\033[38;2;80;180;140m'
-  BADC=$'\033[38;2;220;90;100m'
-  WARNC=$'\033[38;2;235;217;110m'
-  INFOC=$'\033[38;2;125;207;223m'
-  MUTED=$'\033[38;2;129;134;143m'
+  # Palette indices, so the output follows Grok Night or Grok Day in Rex.
+  ACCENT=$'\033[35m'
+  OKC=$'\033[32m'
+  BADC=$'\033[31m'
+  WARNC=$'\033[33m'
+  INFOC=$'\033[36m'
+  MUTED=$'\033[90m'
   BOLD=$'\033[1m'
   RESET=$'\033[0m'
 else
@@ -214,8 +215,10 @@ __install_ioskeley_mono() {
 # Rex for Mac is a beta app outside the Brewfile, so a missing app is a skip, not a failure.
 REX_DEFAULTS_DOMAIN="com.superlogical.rex"
 REX_SETTINGS_FILE="$DOTFILES_DIR/home/.config/rex/macos-defaults.conf"
-REX_THEME_NAME="oscura-midnight"
-REX_THEME_FILE="$HOME/.config/rex/themes/$REX_THEME_NAME"
+# Ghostty theme files. Rex stores the filename as the theme name.
+# Themes made in the app are named "Grok Night" and "Grok Day".
+REX_THEME_NIGHT_FILE="$HOME/.config/rex/themes/grok-night"
+REX_THEME_DAY_FILE="$HOME/.config/rex/themes/grok-day"
 # The rex CLI ships inside the app. dot links it next to dot in ~/.local/bin.
 REX_APP="/Applications/Rex Beta.app"
 REX_CLI="$REX_APP/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
@@ -258,14 +261,43 @@ __reload_rex_config() {
   fi
 }
 
-# True when the app's custom themes include REX_THEME_NAME. Rex has no command
-# that lists themes, and each import adds another copy, so dot reads its defaults.
-__rex_theme_imported() {
+# The custom-theme blob. Rex has no command that lists themes, and each import
+# adds another copy, so dot reads the app defaults.
+__rex_custom_themes() {
   defaults export "$REX_DEFAULTS_DOMAIN" - 2>/dev/null \
     | plutil -convert xml1 -o - - 2>/dev/null \
     | awk '/<key>Workspace.customThemes<\/key>/ { f = 1; next } f && /<\/data>/ { f = 0 } f && !/<data>/ { print }' \
-    | base64 -D 2>/dev/null \
-    | grep "\"name\":\"$REX_THEME_NAME\"" >/dev/null
+    | base64 -D 2>/dev/null
+}
+
+# Prints the stored name of the first custom theme whose name is one of the arguments.
+__rex_theme_name() {
+  local json name found
+  json="$(__rex_custom_themes 2>/dev/null || true)"
+  [[ -n "$json" ]] || return 1
+  for name in "$@"; do
+    found="$(printf '%s' "$json" | jq -r --arg n "$name" '[.[] | select(.name == $n) | .name][0] // empty' 2>/dev/null || true)"
+    if [[ -n "$found" ]]; then
+      printf '%s\n' "$found"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Prints the id of that theme.
+__rex_theme_id() {
+  local json name found
+  json="$(__rex_custom_themes 2>/dev/null || true)"
+  [[ -n "$json" ]] || return 1
+  for name in "$@"; do
+    found="$(printf '%s' "$json" | jq -r --arg n "$name" '[.[] | select(.name == $n) | .id][0] // empty' 2>/dev/null || true)"
+    if [[ -n "$found" ]]; then
+      printf '%s\n' "$found"
+      return 0
+    fi
+  done
+  return 1
 }
 
 # Prints the ID of the one connected Rex app. Fails when there is none or more than one.
@@ -281,18 +313,26 @@ __rex_app_client() {
   printf '%s\n' "$ids"
 }
 
-__import_rex_theme() {
+# Imports one theme file unless a theme with one of the given names exists.
+# The import also selects the theme, so the caller sets the light and dark slots after.
+__import_rex_theme_file() {
+  local file="$1" label="$2"
+  shift 2
   local client out
-  if __rex_theme_imported; then
-    __ok "Rex theme $REX_THEME_NAME is imported"
+  if __rex_theme_name "$@" >/dev/null; then
+    __ok "Rex theme $label is imported"
     return 0
+  fi
+  if [[ ! -f "$file" ]]; then
+    __bad "Rex theme file is missing: $file"
+    return 1
   fi
   if ! client="$(__rex_app_client)"; then
     __warn "Open Rex on this Mac, then run: dot rex"
     return 0
   fi
-  if out="$(rex -C "$client" do client.theme.import path="$REX_THEME_FILE" 2>&1)"; then
-    __ok "Imported Rex theme $REX_THEME_NAME"
+  if out="$(rex -C "$client" do client.theme.import path="$file" 2>&1)"; then
+    __ok "Imported Rex theme $label"
   else
     __bad "Rex theme import failed: $out"
     case "$out" in
@@ -300,6 +340,44 @@ __import_rex_theme() {
     esac
     return 1
   fi
+}
+
+# Points the dark or light slot at an imported theme. slot is dark or light.
+__select_rex_theme() {
+  local slot="$1" label="$2"
+  shift 2
+  local name id current key client
+  name="$(__rex_theme_name "$@")" || return 0
+  id="$(__rex_theme_id "$@")" || return 0
+  if [[ "$slot" == dark ]]; then
+    key="Workspace.darkThemeID"
+  else
+    key="Workspace.lightThemeID"
+  fi
+  current="$(defaults read "$REX_DEFAULTS_DOMAIN" "$key" 2>/dev/null || true)"
+  if [[ "$current" == "$id" ]]; then
+    __ok "Rex $slot theme is $label"
+    return 0
+  fi
+  if ! client="$(__rex_app_client)"; then
+    __warn "Open Rex on this Mac, then run: dot rex"
+    return 0
+  fi
+  if rex -C "$client" do "client.setting.themes.${slot}.palette" value="$name" >/dev/null 2>&1; then
+    __ok "Selected Rex $slot theme $label"
+  else
+    __bad "Could not select the Rex $slot theme $label"
+    return 1
+  fi
+}
+
+__import_rex_themes() {
+  local failed=0
+  __import_rex_theme_file "$REX_THEME_NIGHT_FILE" "Grok Night" "Grok Night" grok-night || failed=1
+  __import_rex_theme_file "$REX_THEME_DAY_FILE" "Grok Day" "Grok Day" grok-day || failed=1
+  __select_rex_theme dark "Grok Night" "Grok Night" grok-night || failed=1
+  __select_rex_theme light "Grok Day" "Grok Day" grok-day || failed=1
+  [[ "$failed" -eq 0 ]]
 }
 
 # Installs xterm-rex into ~/.terminfo, writes ~/.config/rex/ssh_config, and adds one
@@ -338,7 +416,7 @@ __setup_rex() {
   fi
   __apply_rex_settings || failed=1
   __reload_rex_config || failed=1
-  __import_rex_theme || failed=1
+  __import_rex_themes || failed=1
   __setup_rex_terminfo || failed=1
   [[ "$failed" -eq 0 ]]
 }
@@ -701,7 +779,7 @@ ${BOLD}COMMANDS${RESET}
   doctor      Check tools, the Node.js default, links, Rex, Git signing, the GitHub signing key, SSH, and Ioskeley Mono
   stow        Relink home/ onto ~
   grok        Install Grok with the official installer
-  rex         Write Rex app settings, check its config, import Oscura Midnight, set up terminfo
+  rex         Write Rex app settings, check its config, import Grok Night and Grok Day, set up terminfo
   ssh         Create the GitHub key, client config, signing files, and upload the signing key
   packages    Show whether each Brewfile package is installed
   link        Symlink dot into ~/.local/bin
@@ -996,7 +1074,7 @@ __check_link() {
 }
 
 cmd_doctor() {
-  local failed=0 face email key_type key_data version
+  local failed=0 face email key_type key_data version night_id day_id dark_id light_id
   __header "Tools"
   if __have brew; then __ok "Homebrew"; else __bad "Homebrew is not installed. Run: dot init"; failed=1; fi
   if __have git; then __ok "git ($(git --version | awk '{print $3}'))"; else __bad "git is not installed"; failed=1; fi
@@ -1087,10 +1165,19 @@ cmd_doctor() {
       __bad "Rex config has errors. Run: rex config check"
       failed=1
     fi
-    if __rex_theme_imported; then
-      __ok "Rex theme $REX_THEME_NAME is imported"
+    night_id="$(__rex_theme_id "Grok Night" grok-night || true)"
+    day_id="$(__rex_theme_id "Grok Day" grok-day || true)"
+    if [[ -n "$night_id" && -n "$day_id" ]]; then
+      __ok "Rex themes Grok Night and Grok Day are imported"
+      dark_id="$(defaults read "$REX_DEFAULTS_DOMAIN" Workspace.darkThemeID 2>/dev/null || true)"
+      light_id="$(defaults read "$REX_DEFAULTS_DOMAIN" Workspace.lightThemeID 2>/dev/null || true)"
+      if [[ "$dark_id" == "$night_id" && "$light_id" == "$day_id" ]]; then
+        __ok "Rex uses Grok Night in dark mode and Grok Day in light mode"
+      else
+        __warn "Rex light and dark themes are not Grok Day and Grok Night. Run: dot rex"
+      fi
     else
-      __warn "Rex theme $REX_THEME_NAME is not imported. Run: dot rex"
+      __warn "Rex themes Grok Night and Grok Day are not both imported. Run: dot rex"
     fi
     if rex terminfo status 2>/dev/null | grep -q '^Ready:'; then
       __ok "Rex terminfo is set up"

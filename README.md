@@ -78,7 +78,7 @@ Rex uses this family. The font is a Rex app setting, so it lives in `home/.confi
 dot rex
 ```
 
-`dot rex` writes the app settings from `home/.config/rex/macos-defaults.conf`, checks and reloads `init.lua`, imports the Oscura Midnight theme when Rex does not have it, and runs `rex terminfo setup`. `dot init` and `dot update` run the same steps. The theme import needs Rex open with Remote Control on. Relaunch Rex after a settings change.
+`dot rex` writes the app settings from `home/.config/rex/macos-defaults.conf`, checks and reloads `init.lua`, imports Grok Night and Grok Day when Rex does not have them, selects those for dark and light mode, and runs `rex terminfo setup`. `dot init` and `dot update` run the same steps. The theme import needs Rex open with Remote Control on. Relaunch Rex after a settings change. Appearance is set to follow the system, so macOS light and dark mode switch the terminal palette.
 
 ## Edit a config
 

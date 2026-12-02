@@ -1,12 +1,13 @@
-# `blue` is terminal slot 4, #9b7ece, not the selection #343048.
+# Named colors follow the terminal palette. Rex swaps that palette with the
+# system appearance. reverse stays readable on Grok Night and Grok Day.
 gui:
   theme:
     activeBorderColor:
-      - "#c4a7e7"
+      - magenta
       - bold
     inactiveBorderColor:
-      - "#5e646c"
+      - default
     selectedLineBgColor:
-      - "#343048"
+      - reverse
     inactiveViewSelectedLineBgColor:
-      - "#343048"
+      - reverse

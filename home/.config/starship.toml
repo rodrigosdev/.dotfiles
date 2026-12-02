@@ -3,47 +3,26 @@ command_timeout = 2000
 
 format = "$directory$all"
 
-# Oscura Midnight, the Grok Build theme. Named colors replace Starship's
-# defaults. Blue is purple: that palette has no blue.
-palette = "oscura"
-
-[palettes.oscura]
-text = "#e4e4e4"
-accent = "#c4a7e7"
-black = "#0f1216"
-red = "#dc5a64"
-green = "#50b48c"
-yellow = "#ebd96e"
-blue = "#9b7ece"
-purple = "#9b7ece"
-cyan = "#7dcfdf"
-white = "#bebebe"
-bright-black = "#5e646c"
-bright-red = "#dc5a64"
-bright-green = "#8bc34a"
-bright-yellow = "#f1bd00"
-bright-blue = "#c4a7e7"
-bright-purple = "#c4a7e7"
-bright-cyan = "#7dcfdf"
-bright-white = "#e4e4e4"
+# Named colors follow the terminal palette. Rex swaps that palette with the
+# system appearance, so the prompt matches Grok Night and Grok Day.
 
 [buf]
 disabled = true
 
 [character]
 error_symbol = "[󰘧](bold red)"
-success_symbol = "[󰘧](bold accent)"
+success_symbol = "[󰘧](bold magenta)"
 
 [directory]
 truncate_to_repo = false
-style = "bold text"
+style = "bold"
 
 [dotnet]
 detect_files = ["global.json", "Directory.Build.props", "Directory.Build.targets", "Packages.props"]
 
 [git_branch]
 symbol = " "
-style = "bold accent"
+style = "bold magenta"
 truncation_length = 18
 
 [golang]
