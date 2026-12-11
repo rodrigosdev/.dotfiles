@@ -1,6 +1,6 @@
 # Set up this Mac
 
-This repo configures an Apple Silicon Mac. The `dot` script installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, OpenMono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`, because `dot` finds its files from the directory that holds the script.
+This repo configures an Apple Silicon Mac. `dot/bin/dot` installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, OpenMono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`. The script finds the repo two directories above itself.
 
 ## Before you start
 
@@ -10,8 +10,8 @@ This repo configures an Apple Silicon Mac. The `dot` script installs the package
 ## Run setup
 
 ```bash
-./dot init
-./dot link
+./dot/bin/dot init
+./dot/bin/dot link
 ```
 
 `dot init` runs these steps in order:
@@ -23,11 +23,11 @@ This repo configures an Apple Silicon Mac. The `dot` script installs the package
 5. Installs Grok, OpenMono, and the Rex settings.
 6. Creates `~/.ssh/id_ed25519` with no passphrase when the key is missing, then writes the GitHub SSH client block and uploads the signing key.
 
-`dot link` points `~/.local/bin/dot` at the script and refuses to replace a regular file at that path. Open a new Fish shell afterward. `home/.config/fish/conf.d/brew.fish` adds `/opt/homebrew/bin` and `~/.local/bin` to `PATH`. `dot init` does not write `~/.zprofile` or `config.fish`.
+`dot link` points `~/.local/bin/dot` at `dot/bin/dot` and refuses to replace a regular file at that path. Open a new Fish shell afterward. `home/.config/fish/conf.d/brew.fish` adds `/opt/homebrew/bin` and `~/.local/bin` to `PATH`. `dot init` does not write `~/.zprofile` or `config.fish`.
 
 If the Homebrew install fails, `dot init` stops. If a later step fails, it continues and exits with status 1 at the end. If only the Grok install fails, run `dot grok` afterward.
 
-To skip the SSH key, the GitHub host block, and the signing-key upload, run `./dot init --skip-ssh`.
+To skip the SSH key, the GitHub host block, and the signing-key upload, run `./dot/bin/dot init --skip-ssh`.
 
 ## Sign in to GitHub
 

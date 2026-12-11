@@ -7,7 +7,10 @@ macOS config via GNU Stow. Apps come from the Brewfile. Configs are added one to
 ```
 .dotfiles/
 ├── .gitignore
-├── dot                    # Setup CLI. Includes the GitHub SSH client block.
+├── dot/                   # Setup CLI. bin/dot is the entry point.
+│   ├── bin/dot
+│   ├── commands/          # One file per command
+│   └── lib/               # Homebrew, stow, Fish, Rex, SSH, and the rest
 ├── home/                  # Mirrors ~. Stow symlinks this onto $HOME
 │   ├── .agents/
 │   │   └── skills/        # Agent skills, one SKILL.md per directory
@@ -57,7 +60,8 @@ Repo path: `~/Code/.dotfiles`.
 | Tinycast | `home/.config/tinycast/settings.json` |
 | Agent skills (Claude Code and others) | `home/.agents/skills/` |
 | Opening a PR (agents) | `home/.agents/skills/create-pr/` |
-| Setup CLI and GitHub SSH client block | `dot` |
+| Setup CLI | `dot/bin/dot` |
+| GitHub SSH client block | `dot/lib/ssh.sh` |
 | Refresh symlinks | `dot stow` |
 
 ## CONVENTIONS
@@ -84,24 +88,25 @@ Repo path: `~/Code/.dotfiles`.
 ## COMMANDS
 
 ```bash
-# from ~/Code/.dotfiles
-./dot init                # Homebrew when missing, then packages, Node.js LTS, links, Fish login shell, Grok, OpenMono, SSH
-./dot init --skip-ssh     # same setup, without the SSH key
-./dot update              # install missing packages, Node.js LTS, upgrade formulae, relink, OpenMono, Rex
-./dot ssh                 # GitHub key, client config, signing files
-./dot doctor              # check this machine
-./dot packages            # show whether each Brewfile package is installed
-./dot link                # symlink dot into ~/.local/bin
-./dot unlink              # remove that symlink
-./dot grok                # install Grok from https://x.ai/cli/install.sh
-./dot rex                 # Rex app settings, config check and reload, theme when missing, terminfo
-./dot stow                # link home/ onto ~
-./dot help                # show help
+# from ~/Code/.dotfiles, before `dot link`
+./dot/bin/dot init                # Homebrew when missing, then packages, Node.js LTS, links, Fish login shell, Grok, OpenMono, SSH
+./dot/bin/dot init --skip-ssh     # same setup, without the SSH key
+./dot/bin/dot update              # install missing packages, Node.js LTS, upgrade formulae, relink, OpenMono, Rex
+./dot/bin/dot ssh                 # GitHub key, client config, signing files
+./dot/bin/dot doctor              # check this machine
+./dot/bin/dot packages            # show whether each Brewfile package is installed
+./dot/bin/dot link                # symlink dot into ~/.local/bin
+./dot/bin/dot unlink              # remove that symlink
+./dot/bin/dot grok                # install Grok from https://x.ai/cli/install.sh
+./dot/bin/dot rex                 # Rex app settings, config check and reload, theme when missing, terminfo
+./dot/bin/dot stow                # link home/ onto ~
+./dot/bin/dot help                # show help
 brew bundle --file=packages/bundle
 ```
 
 ## NOTES
 
+- The setup CLI is `dot/bin/dot`. A file named `dot` cannot sit beside the `dot/` directory on the case-insensitive Mac disk. `dot link` puts `dot/bin/dot` on `PATH` as `~/.local/bin/dot`.
 - Skills live once, in `home/.agents/skills/<name>/SKILL.md`. Stow links them into `~/.agents/skills`. Claude Code reads `~/.claude/skills`, so `dot stow` makes that path one directory symlink to `../.agents/skills`. It sits outside this repo, so a new skill shows up in Claude Code after `dot stow` links its file, with no second copy or link. Do not add `home/.claude/skills`. Stow would follow it and link each file. `dot doctor` fails when `~/.claude/skills` is not that symlink.
 - Some skills are copied from other repos: `t3dotgg/tstack` (`babysit-pr`, `council`, `full-send`, `full-stop`, `leaving-pr-comments`, `modernize`, `sol-loop`, `takeover`) and `janestreet/agent_skills` (`socratic-tutor`). The commit that adds each set names its source. Copy the skill directories only, never the upstream `LICENSE` or `README.md`. They are edited in place after the copy, so a fresh copy over them drops local changes. Diff against upstream first.
 - `create-pr` is the one skill for opening a PR. tstack's `file-pr` was merged into it, and `full-send` and `takeover` call `create-pr`. When tstack is copied again, leave `file-pr` out and point any new `file-pr` reference at `create-pr`. `council` puts its review table before the `Created with <model> in <harness>.` line that `create-pr` ends the body with.

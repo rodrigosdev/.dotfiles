@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Setup and checks for this machine. Bash 3.2. Accents use the terminal palette.
+set -euo pipefail
+
+DOTFILES_DIR="$(cd "$(dirname "$(realpath "$0")")/../.." && pwd)"
+
+for lib in "$DOTFILES_DIR"/dot/lib/*.sh; do
+  # shellcheck disable=SC1090
+  source "$lib"
+done
+for cmd in "$DOTFILES_DIR"/dot/commands/*.sh; do
+  # shellcheck disable=SC1090
+  source "$cmd"
+done
+
+main() {
+  local cmd="${1:-help}"
+  if [[ $# -gt 0 ]]; then
+    shift
+  fi
+  case "$cmd" in
+    init) cmd_init "$@" ;;
+    update) cmd_update "$@" ;;
+    doctor) cmd_doctor "$@" ;;
+    stow) cmd_stow "$@" ;;
+    grok) cmd_grok "$@" ;;
+    rex) cmd_rex "$@" ;;
+    ssh) cmd_ssh "$@" ;;
+    packages) cmd_packages "$@" ;;
+    link) cmd_link "$@" ;;
+    unlink) cmd_unlink "$@" ;;
+    help|-h|--help) cmd_help ;;
+    *)
+      __bad "Unknown command: $cmd"
+      cmd_help
+      return 1
+      ;;
+  esac
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  __brew_env
+  main "$@"
+fi
