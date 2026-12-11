@@ -19,7 +19,7 @@ fish/
     ├── fnm.fish         # fnm, Node version on directory change
     ├── interactive.fish # fzf, zoxide, starship
     ├── lazygit.fish     # LG_CONFIG_FILE
-    └── theme.fish       # Shell colors. ANSI names follow the Rex palette.
+    └── theme.fish       # Shell colors. ANSI names follow the Catppuccin palette Rex loaded.
 ```
 
 ## WHERE TO LOOK

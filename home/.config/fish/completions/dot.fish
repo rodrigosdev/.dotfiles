@@ -4,7 +4,7 @@ complete -c dot -n __fish_use_subcommand -a update -d 'Install missing packages,
 complete -c dot -n __fish_use_subcommand -a doctor -d 'Check tools, links, Rex, Git signing, the GitHub signing key, SSH, and OpenMono'
 complete -c dot -n __fish_use_subcommand -a stow -d 'Relink home/ onto ~'
 complete -c dot -n __fish_use_subcommand -a grok -d 'Install Grok with the official installer'
-complete -c dot -n __fish_use_subcommand -a rex -d 'Write Rex app settings, check its config, import the theme, set up terminfo'
+complete -c dot -n __fish_use_subcommand -a rex -d 'Write Rex app settings, check its config, import Catppuccin, set up terminfo'
 complete -c dot -n __fish_use_subcommand -a ssh -d 'Create the GitHub key, client config, signing files, and upload the signing key'
 complete -c dot -n __fish_use_subcommand -a packages -d 'Show whether each Brewfile package is installed'
 complete -c dot -n __fish_use_subcommand -a link -d 'Symlink dot into ~/.local/bin'

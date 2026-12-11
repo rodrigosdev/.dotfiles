@@ -108,7 +108,7 @@ __import_rex_theme_file() {
     __warn "Open Rex on this Mac, then run: dot rex"
     return 0
   fi
-  if out="$(rex -C "$client" do client.theme.import path="$file" 2>&1)"; then
+  if out="$(rex -C "$client" "do" client.theme.import path="$file" 2>&1)"; then
     __ok "Imported Rex theme $label"
   else
     __bad "Rex theme import failed: $out"
@@ -140,7 +140,7 @@ __select_rex_theme() {
     __warn "Open Rex on this Mac, then run: dot rex"
     return 0
   fi
-  if rex -C "$client" do "client.setting.themes.${slot}.palette" value="$name" >/dev/null 2>&1; then
+  if rex -C "$client" "do" "client.setting.themes.${slot}.palette" value="$name" >/dev/null 2>&1; then
     __ok "Selected Rex $slot theme $label"
   else
     __bad "Could not select the Rex $slot theme $label"
@@ -150,10 +150,10 @@ __select_rex_theme() {
 
 __import_rex_themes() {
   local failed=0
-  __import_rex_theme_file "$REX_THEME_NIGHT_FILE" "Grok Night" "Grok Night" grok-night || failed=1
-  __import_rex_theme_file "$REX_THEME_DAY_FILE" "Grok Day" "Grok Day" grok-day || failed=1
-  __select_rex_theme dark "Grok Night" "Grok Night" grok-night || failed=1
-  __select_rex_theme light "Grok Day" "Grok Day" grok-day || failed=1
+  __import_rex_theme_file "$REX_THEME_NIGHT_FILE" "Catppuccin Macchiato" "Catppuccin Macchiato" catppuccin-macchiato || failed=1
+  __import_rex_theme_file "$REX_THEME_DAY_FILE" "Catppuccin Latte" "Catppuccin Latte" catppuccin-latte || failed=1
+  __select_rex_theme dark "Catppuccin Macchiato" "Catppuccin Macchiato" catppuccin-macchiato || failed=1
+  __select_rex_theme light "Catppuccin Latte" "Catppuccin Latte" catppuccin-latte || failed=1
   [[ "$failed" -eq 0 ]]
 }
 

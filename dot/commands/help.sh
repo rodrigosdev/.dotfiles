@@ -14,7 +14,7 @@ ${BOLD}COMMANDS${RESET}
   doctor      Check tools, the Node.js default, links, Rex, Git signing, the GitHub signing key, SSH, and OpenMono
   stow        Relink home/ onto ~
   grok        Install Grok with the official installer
-  rex         Write Rex app settings, check its config, import Grok Night and Grok Day, set up terminfo
+  rex         Write Rex app settings, check its config, import Catppuccin Macchiato and Latte, set up terminfo
   ssh         Create the GitHub key, client config, signing files, and upload the signing key
   packages    Show whether each Brewfile package is installed
   link        Symlink dot into ~/.local/bin

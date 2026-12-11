@@ -1,5 +1,7 @@
-# ANSI names, not hex. Rex swaps its palette with the system appearance,
-# and these names use that palette.
+# ANSI names, not hex. Rex loads Catppuccin Macchiato in dark mode and
+# Catppuccin Latte in light mode, and these names use that palette.
+# The Catppuccin Fish port sets Macchiato hex instead. Those values are
+# light text, so they disappear on the Latte background.
 set -g fish_color_normal normal
 set -g fish_color_command magenta
 set -g fish_color_param normal

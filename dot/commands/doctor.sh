@@ -2,7 +2,7 @@
 # dot doctor
 
 cmd_doctor() {
-  local failed=0 face email key_type key_data version night_id day_id dark_id light_id
+  local failed=0 face email key_data version night_id day_id dark_id light_id
   __header "Tools"
   if __have brew; then __ok "Homebrew"; else __bad "Homebrew is not installed. Run: dot init"; failed=1; fi
   if __have git; then __ok "git ($(git --version | awk '{print $3}'))"; else __bad "git is not installed"; failed=1; fi
@@ -93,19 +93,19 @@ cmd_doctor() {
       __bad "Rex config has errors. Run: rex config check"
       failed=1
     fi
-    night_id="$(__rex_theme_id "Grok Night" grok-night || true)"
-    day_id="$(__rex_theme_id "Grok Day" grok-day || true)"
+    night_id="$(__rex_theme_id "Catppuccin Macchiato" catppuccin-macchiato || true)"
+    day_id="$(__rex_theme_id "Catppuccin Latte" catppuccin-latte || true)"
     if [[ -n "$night_id" && -n "$day_id" ]]; then
-      __ok "Rex themes Grok Night and Grok Day are imported"
+      __ok "Rex themes Catppuccin Macchiato and Catppuccin Latte are imported"
       dark_id="$(defaults read "$REX_DEFAULTS_DOMAIN" Workspace.darkThemeID 2>/dev/null || true)"
       light_id="$(defaults read "$REX_DEFAULTS_DOMAIN" Workspace.lightThemeID 2>/dev/null || true)"
       if [[ "$dark_id" == "$night_id" && "$light_id" == "$day_id" ]]; then
-        __ok "Rex uses Grok Night in dark mode and Grok Day in light mode"
+        __ok "Rex uses Catppuccin Macchiato in dark mode and Catppuccin Latte in light mode"
       else
-        __warn "Rex light and dark themes are not Grok Day and Grok Night. Run: dot rex"
+        __warn "Rex light and dark themes are not Catppuccin Latte and Catppuccin Macchiato. Run: dot rex"
       fi
     else
-      __warn "Rex themes Grok Night and Grok Day are not both imported. Run: dot rex"
+      __warn "Rex themes Catppuccin Macchiato and Catppuccin Latte are not both imported. Run: dot rex"
     fi
     if rex terminfo status 2>/dev/null | grep -q '^Ready:'; then
       __ok "Rex terminfo is set up"
@@ -158,7 +158,7 @@ cmd_doctor() {
       ;;
   esac
   if [[ -f "$SSH_PUB" && -f "$ALLOWED_SIGNERS" ]]; then
-    read -r key_type key_data _ < "$SSH_PUB"
+    read -r _ key_data _ < "$SSH_PUB"
     if grep -Fq -- "$email" "$ALLOWED_SIGNERS" && grep -Fq -- "$key_data" "$ALLOWED_SIGNERS"; then
       __ok "Allowed signers match $email"
     else

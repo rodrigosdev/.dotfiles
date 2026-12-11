@@ -1,8 +1,8 @@
-# shellcheck shell=bash
+# shellcheck shell=bash disable=SC2034
 # Terminal colors and the lines dot prints.
 
 if [[ -t 1 ]]; then
-  # Palette indices, so the output follows Grok Night or Grok Day in Rex.
+  # Palette indices, so the output follows the Catppuccin palette Rex loaded.
   ACCENT=$'\033[35m'
   OKC=$'\033[32m'
   BADC=$'\033[31m'
