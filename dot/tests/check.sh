@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Checks the setup CLI still dispatches, and that Catppuccin lives in the Rex
+# theme files rather than as hex in Fish, Starship, or Lazygit.
+set -euo pipefail
+
+root="$(cd "$(dirname "$(realpath "$0")")/../.." && pwd)"
+cd "$root"
+
+fail=0
+bad() {
+  printf '✗ %s\n' "$1" >&2
+  fail=1
+}
+
+while IFS= read -r file; do
+  if ! bash -n "$file"; then
+    bad "bash -n failed: $file"
+  fi
+done < <(find dot -type f \( -name '*.sh' -o -path 'dot/bin/dot' \))
+
+if [[ ! -x dot/bin/dot ]]; then
+  bad "dot/bin/dot is not executable"
+fi
+if [[ -f dot ]]; then
+  bad "a file named dot sits beside the dot directory"
+fi
+
+help_text="$(dot/bin/dot help)"
+if ! printf '%s\n' "$help_text" | grep -q 'Catppuccin Macchiato and Latte'; then
+  bad "help does not name the Catppuccin themes"
+fi
+if printf '%s\n' "$help_text" | grep -q 'Grok Night'; then
+  bad "help still names Grok Night"
+fi
+for cmd in init update doctor stow grok rex ssh packages link unlink help; do
+  if ! printf '%s\n' "$help_text" | grep -q "^  ${cmd} "; then
+    bad "help is missing ${cmd}"
+  fi
+done
+if dot/bin/dot not-a-command >/dev/null 2>&1; then
+  bad "an unknown command exited 0"
+fi
+
+macchiato="home/.config/rex/themes/catppuccin-macchiato"
+latte="home/.config/rex/themes/catppuccin-latte"
+grep -q 'background = #24273a' "$macchiato" || bad "Macchiato background is not #24273a"
+grep -q 'foreground = #cad3f5' "$macchiato" || bad "Macchiato foreground is not #cad3f5"
+grep -q 'palette = 1=#ed8796' "$macchiato" || bad "Macchiato red is not #ed8796"
+grep -q 'background = #eff1f5' "$latte" || bad "Latte background is not #eff1f5"
+grep -q 'foreground = #4c4f69' "$latte" || bad "Latte foreground is not #4c4f69"
+grep -q 'palette = 1=#d20f39' "$latte" || bad "Latte red is not #d20f39"
+
+for theme in "$macchiato" "$latte"; do
+  if grep -E '^(palette|background|foreground|cursor-color|cursor-text|selection-background|selection-foreground) ' "$theme" | grep -vq '#'; then
+    bad "${theme} has a color with no #"
+  fi
+done
+
+# Hex in these files would pin one flavor and ignore the other Rex palette.
+for config in \
+  home/.config/fish/conf.d/theme.fish \
+  home/.config/starship.toml \
+  home/.config/lazygit/config.yml
+do
+  if grep -qE '#[0-9a-fA-F]{6}' "$config"; then
+    bad "${config} hardcodes a hex color"
+  fi
+done
+
+if git grep -n -E 'grok-night|grok-day|Grok Night|Grok Day' -- . ':!home/.agents' >/tmp/dotfiles-old-themes.txt; then
+  bad "old Rex theme names are still in the repo"
+  cat /tmp/dotfiles-old-themes.txt >&2
+fi
+
+if command -v shellcheck >/dev/null 2>&1; then
+  # SC2088 flags the literal '~/.ssh/...' strings doctor compares to git config.
+  if ! shellcheck -x -e SC2088 dot/bin/dot dot/lib/*.sh dot/commands/*.sh; then
+    bad "shellcheck failed"
+  fi
+fi
+
+if [[ "$fail" -ne 0 ]]; then
+  exit 1
+fi
+printf 'check passed\n'

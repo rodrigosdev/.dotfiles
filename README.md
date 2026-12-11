@@ -1,6 +1,6 @@
 # Set up this Mac
 
-This repo configures an Apple Silicon Mac. The `dot` script installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, OpenMono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`, because `dot` finds its files from the directory that holds the script.
+This repo configures an Apple Silicon Mac. `dot/bin/dot` installs the packages in `packages/bundle`, links `home/` onto `~` with GNU Stow, and sets up Fish, Grok, OpenMono, Rex, and a GitHub SSH key. Clone it to `~/Code/.dotfiles`. The script finds the repo two directories above itself.
 
 ## Before you start
 
@@ -10,8 +10,8 @@ This repo configures an Apple Silicon Mac. The `dot` script installs the package
 ## Run setup
 
 ```bash
-./dot init
-./dot link
+./dot/bin/dot init
+./dot/bin/dot link
 ```
 
 `dot init` runs these steps in order:
@@ -23,11 +23,11 @@ This repo configures an Apple Silicon Mac. The `dot` script installs the package
 5. Installs Grok, OpenMono, and the Rex settings.
 6. Creates `~/.ssh/id_ed25519` with no passphrase when the key is missing, then writes the GitHub SSH client block and uploads the signing key.
 
-`dot link` points `~/.local/bin/dot` at the script and refuses to replace a regular file at that path. Open a new Fish shell afterward. `home/.config/fish/conf.d/brew.fish` adds `/opt/homebrew/bin` and `~/.local/bin` to `PATH`. `dot init` does not write `~/.zprofile` or `config.fish`.
+`dot link` points `~/.local/bin/dot` at `dot/bin/dot` and refuses to replace a regular file at that path. Open a new Fish shell afterward. `home/.config/fish/conf.d/brew.fish` adds `/opt/homebrew/bin` and `~/.local/bin` to `PATH`. `dot init` does not write `~/.zprofile` or `config.fish`.
 
 If the Homebrew install fails, `dot init` stops. If a later step fails, it continues and exits with status 1 at the end. If only the Grok install fails, run `dot grok` afterward.
 
-To skip the SSH key, the GitHub host block, and the signing-key upload, run `./dot init --skip-ssh`.
+To skip the SSH key, the GitHub host block, and the signing-key upload, run `./dot/bin/dot init --skip-ssh`.
 
 ## Sign in to GitHub
 
@@ -84,7 +84,7 @@ The Rex font is an app setting in `home/.config/rex/macos-defaults.conf`, not in
 dot rex
 ```
 
-`dot rex` writes the app settings from `home/.config/rex/macos-defaults.conf`, checks and reloads `init.lua`, imports Grok Night and Grok Day when Rex does not have them, selects those for dark and light mode, and runs `rex terminfo setup`. `dot init` and `dot update` run the same steps. The theme import needs Rex open with Remote Control on. Relaunch Rex after a settings change. Appearance is set to follow the system, so macOS light and dark mode switch the terminal palette.
+`dot rex` writes the app settings from `home/.config/rex/macos-defaults.conf`, checks and reloads `init.lua`, imports Catppuccin Macchiato and Catppuccin Latte when Rex does not have them, selects those for dark and light mode, and runs `rex terminfo setup`. `dot init` and `dot update` run the same steps. The theme import needs Rex open with Remote Control on. Relaunch Rex after a settings change. Appearance is set to follow the system, so macOS light and dark mode switch the terminal palette. Fish, Starship, and Lazygit use terminal color names, so they follow that palette.
 
 ## Edit a config
 

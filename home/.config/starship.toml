@@ -3,8 +3,8 @@ command_timeout = 2000
 
 format = "$directory$all"
 
-# Named colors follow the terminal palette. Rex swaps that palette with the
-# system appearance, so the prompt matches Grok Night and Grok Day.
+# Named colors follow the terminal palette. Rex loads Catppuccin Macchiato
+# in dark mode and Catppuccin Latte in light mode, so the prompt follows it.
 
 [buf]
 disabled = true
