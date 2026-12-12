@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks the setup CLI still dispatches, and that Catppuccin lives in the Rex
-# theme files rather than as hex in Fish, Starship, or Lazygit.
+# Checks the setup CLI still dispatches, that Fish carries both Catppuccin
+# syntax palettes, and that Starship and Lazygit stay on terminal color names.
 set -euo pipefail
 
 root="$(cd "$(dirname "$(realpath "$0")")/../.." && pwd)"
@@ -56,9 +56,14 @@ for theme in "$macchiato" "$latte"; do
   fi
 done
 
-# Hex in these files would pin one flavor and ignore the other Rex palette.
+theme_fish="home/.config/fish/conf.d/theme.fish"
+grep -q 'c6a0f6' "$theme_fish" || bad "Fish dark command color is not Macchiato mauve"
+grep -q '8839ef' "$theme_fish" || bad "Fish light command color is not Latte mauve"
+grep -q 'cad3f5' "$theme_fish" || bad "Fish dark normal color is not Macchiato text"
+grep -q '4c4f69' "$theme_fish" || bad "Fish light normal color is not Latte text"
+
+# Hex here would pin one flavor. Fish carries both palettes in theme.fish.
 for config in \
-  home/.config/fish/conf.d/theme.fish \
   home/.config/starship.toml \
   home/.config/lazygit/config.yml
 do

@@ -19,7 +19,7 @@ fish/
     ├── fnm.fish         # fnm, Node version on directory change
     ├── interactive.fish # fzf, zoxide, starship
     ├── lazygit.fish     # LG_CONFIG_FILE
-    └── theme.fish       # Shell colors. ANSI names follow the Catppuccin palette Rex loaded.
+    └── theme.fish       # Catppuccin syntax colors. Dark matches dmmulroy's Macchiato file. Light is Latte.
 ```
 
 ## WHERE TO LOOK
@@ -80,4 +80,5 @@ fisher update
 - `dot grok` runs the official installer. It keeps the marked block in `config.fish` that adds `~/.grok/bin` to `PATH`.
 - Prompt settings belong in `../starship.toml`, not in `conf.d/interactive.fish`. That file only starts Starship.
 - `conf.d/fnm.fish` loads for every Fish shell, including non-interactive ones. `brew.fish` loads first, so Homebrew's `fnm` is on `PATH`. The hook uses `--use-on-cd` and `--version-file-strategy=recursive`. It reads `.node-version`, `.nvmrc`, and `package.json` `engines.node` from the current directory and its parents. Do not pass `--corepack-enabled`. pnpm comes from the Brewfile, and corepack would shadow it.
+- `conf.d/theme.fish` sets Catppuccin syntax colors. The dark block matches `catppuccin_macchiato_theme.fish` in https://github.com/dmmulroy/.dotfiles. The light block is those same roles in Catppuccin Latte. Fish sets `fish_terminal_color_theme` from the terminal background, and the file follows that variable, so Macchiato and Latte stay readable when macOS appearance changes.
 - `conf.d/lazygit.fish` exports `LG_CONFIG_FILE` to `~/.config/lazygit/config.yml`. The theme map lives in `../lazygit/config.yml`, not in this file. Do not use `set -Ux`. That writes `fish_variables` on this machine.

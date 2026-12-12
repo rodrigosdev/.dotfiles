@@ -3,26 +3,25 @@ command_timeout = 2000
 
 format = "$directory$all"
 
-# Named colors follow the terminal palette. Rex loads Catppuccin Macchiato
-# in dark mode and Catppuccin Latte in light mode, so the prompt follows it.
+# Module colors stay on Starship's defaults, as in dmmulroy/.dotfiles.
+# Those names use the terminal palette. Rex loads Catppuccin Macchiato
+# in dark mode and Catppuccin Latte in light mode.
 
 [buf]
 disabled = true
 
 [character]
 error_symbol = "[󰘧](bold red)"
-success_symbol = "[󰘧](bold magenta)"
+success_symbol = "[󰘧](bold green)"
 
 [directory]
 truncate_to_repo = false
-style = "bold"
 
 [dotnet]
 detect_files = ["global.json", "Directory.Build.props", "Directory.Build.targets", "Packages.props"]
 
 [git_branch]
 symbol = " "
-style = "bold magenta"
 truncation_length = 18
 
 [golang]
