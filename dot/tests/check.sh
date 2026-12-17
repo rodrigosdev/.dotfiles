@@ -72,9 +72,9 @@ do
   fi
 done
 
-if git grep -n -E 'grok-night|grok-day|Grok Night|Grok Day' -- . ':!home/.agents' >/tmp/dotfiles-old-themes.txt; then
+# The audit log and this check itself name the old themes.
+if git grep -n -E 'grok-night|grok-day|Grok Night|Grok Day' -- . ':!home/.agents' ':!.audit' ':!dot/tests/check.sh' >&2; then
   bad "old Rex theme names are still in the repo"
-  cat /tmp/dotfiles-old-themes.txt >&2
 fi
 
 if command -v shellcheck >/dev/null 2>&1; then
