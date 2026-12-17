@@ -106,6 +106,8 @@ To add a skill, create its directory under `home/.agents/skills/`, then run `dot
 
 PR work goes through `create-pr`, which opens the PR. `babysit-pr` watches it through review and CI, and `leaving-pr-comments` formats any comment posted for you. `full-send` chains these up to a merge, and `full-stop` stops at a PR that is ready to merge.
 
+Use `catch-up` to see where an old thread stands and whether the work still matters. It recommends a next step and waits for authorization before changing a branch, closing a PR or issue, posting a comment, or cleaning up resources.
+
 ## More notes
 
 - `AGENTS.md` documents the repo layout and conventions.
