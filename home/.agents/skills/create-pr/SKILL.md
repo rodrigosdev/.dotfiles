@@ -76,7 +76,7 @@ Required in every PR:
 
 - `## Summary`: the problem or capability first, then what changed and why this approach. Mention if the PR is stacked and on what.
 - Linked issues: `closes #123` / `fixes #123` / `refs #123` so GitHub links and auto-closes.
-- `## Verification`: exact commands run and their results, plus anything left unverified. Show proof matched to the change type (bug: same input before and after; perf: same workload measured both sides; CLI: real output). See [Evidence by change type](references/pr-body.md#evidence-by-change-type).
+- In `## Verification`, give the exact commands, results, and any gaps. Show the same input before and after a bug fix, the same workload for performance changes, or real CLI output. If no permanent test met the repo's bar, write `Tests kept: none` and include the reproduction, temporary test result, or before/after captures. See [Evidence by change type](references/pr-body.md#evidence-by-change-type).
 
 Optional, only when it helps the reviewer:
 
@@ -101,4 +101,4 @@ If the repo has a PR template, keep its headings and fill them; add sections abo
 - "Before" is what is live (base branch or production), never a faked revert. Check every capture; agents can screenshot the wrong page. Use demo or sanitized data only.
 - Security fixes: keep the description short and delay exploit details until release.
 - If the PR was written with the help of an agent, say so in one line at the end of the body: what the human contributed (gave the task, wrote the spec, shaped the solution) and whether they have reviewed the diff yet. If not, the reviewer is the first human to look.
-- End the body with the public model name and harness that made the changes, for example `Created with <model> in <harness>.` Include subagent models that wrote part of the change. Use the model name the harness reports; if it reports none, name the harness without guessing a model. This is the last line, after the agent-help line.
+- End the body with `Created with <model> in <harness>.` after the agent-help line. Include subagent models that wrote part of the change. Use the human-readable name reported by the harness, runtime, or model catalog, even for an unfamiliar model. Use the harness name alone only when no model identity is available. Never guess or substitute another model's name.

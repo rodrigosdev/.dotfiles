@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the setup CLI still dispatches, that Fish carries both Catppuccin
+# Checks CLI dispatch and skill links, that Fish carries both Catppuccin
 # syntax palettes, and that Starship and Lazygit stay on terminal color names.
 set -euo pipefail
 
@@ -41,6 +41,31 @@ if dot/bin/dot not-a-command >/dev/null 2>&1; then
   bad "an unknown command exited 0"
 fi
 
+if command -v stow >/dev/null 2>&1; then
+  test_home="$(mktemp -d)"
+  trap 'rm -rf "$test_home"' EXIT
+  skills="$test_home/.codex/skills"
+  mkdir -p "$skills/.system"
+  touch "$skills/.system/keep"
+  for run in 1 2; do
+    HOME="$test_home" CODEX_HOME="" dot/bin/dot stow >"$test_home/stow.log" 2>&1 || {
+      cat "$test_home/stow.log" >&2
+      bad "dot stow failed on run $run"
+    }
+    [[ -L "$skills/dotfiles" && "$skills/dotfiles" -ef home/.agents/skills ]] || bad "Codex needs a link to the original skills directory"
+    [[ -f "$skills/.system/keep" ]] || bad "dot stow removed a Codex system skill"
+    [[ -L "$test_home/.agents/skills/create-pr/SKILL.md" ]] || bad "Stow did not link individual skill files"
+  done
+
+  other="$test_home/other-codex"
+  mkdir -p "$other/skills/dotfiles"
+  touch "$other/skills/dotfiles/keep"
+  if HOME="$test_home" CODEX_HOME="$other" dot/bin/dot stow >/dev/null 2>&1; then
+    bad "dot stow accepted a conflicting Codex skills directory"
+  fi
+  [[ -f "$other/skills/dotfiles/keep" ]] || bad "dot stow replaced a user's Codex skills"
+fi
+
 macchiato="home/.config/rex/themes/catppuccin-macchiato"
 latte="home/.config/rex/themes/catppuccin-latte"
 grep -q 'background = #24273a' "$macchiato" || bad "Macchiato background is not #24273a"
@@ -72,9 +97,9 @@ do
   fi
 done
 
-if git grep -n -E 'grok-night|grok-day|Grok Night|Grok Day' -- . ':!home/.agents' >/tmp/dotfiles-old-themes.txt; then
+# The audit log and this check itself name the old themes.
+if git grep -n -E 'grok-night|grok-day|Grok Night|Grok Day' -- . ':!home/.agents' ':!.audit' ':!dot/tests/check.sh' >&2; then
   bad "old Rex theme names are still in the repo"
-  cat /tmp/dotfiles-old-themes.txt >&2
 fi
 
 if command -v shellcheck >/dev/null 2>&1; then

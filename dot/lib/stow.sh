@@ -14,6 +14,7 @@ __stow() {
   stow -R -v --no-folding --ignore='\.DS_Store' --ignore="$STOW_DOC_IGNORE" \
     -d "$DOTFILES_DIR" -t "$HOME" home || return 1
   __unlink_docs
+  __link_codex_skills || return 1
   __link_claude_skills
 }
 
@@ -33,6 +34,25 @@ __unlink_docs() {
       echo "UNLINK: ${tracked#home/}"
     fi
   done < <(git -C "$DOTFILES_DIR" ls-files home)
+}
+
+# Codex follows skill directory links but skips Stow's individual SKILL.md
+# links. Point one entry beside .system at the original skill directories.
+__codex_skills_linked() {
+  [[ -L "$CODEX_SKILLS_LINK" && "$CODEX_SKILLS_LINK" -ef "$DOTFILES_DIR/home/.agents/skills" ]]
+}
+
+__link_codex_skills() {
+  if __codex_skills_linked; then
+    return 0
+  fi
+  if [[ -e "$CODEX_SKILLS_LINK" || -L "$CODEX_SKILLS_LINK" ]]; then
+    __bad "Refusing to replace $CODEX_SKILLS_LINK. Move it aside, then run: dot stow"
+    return 1
+  fi
+  mkdir -p "${CODEX_SKILLS_LINK%/*}" || return 1
+  ln -s "$DOTFILES_DIR/home/.agents/skills" "$CODEX_SKILLS_LINK" || return 1
+  __ok "Linked $CODEX_SKILLS_LINK to the repo's skills"
 }
 
 # Skills live once, in home/.agents/skills. Claude Code reads ~/.claude/skills,
