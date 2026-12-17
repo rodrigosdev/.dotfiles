@@ -8,6 +8,7 @@ SSH_PUB="$SSH_KEY.pub"
 ALLOWED_SIGNERS="$SSH_DIR/allowed_signers"
 LINK_PATH="$HOME/.local/bin/dot"
 DOT_BIN="$DOTFILES_DIR/dot/bin/dot"
+CODEX_SKILLS_LINK="${CODEX_HOME:-$HOME/.codex}/skills/dotfiles"
 
 # Rex for Mac is a beta app outside the Brewfile, so a missing app is a skip, not a failure.
 REX_DEFAULTS_DOMAIN="com.superlogical.rex"

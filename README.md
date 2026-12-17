@@ -98,7 +98,9 @@ Run `dot help` for the full command list.
 
 ## Agent skills
 
-Agent skills live in `home/.agents/skills/<name>/SKILL.md`. `dot stow` links them into `~/.agents/skills`, and `~/.claude/skills` is one symlink to that directory, so Claude Code picks up a new skill after `dot stow`.
+Agent skills live in `home/.agents/skills/<name>/SKILL.md`. `dot stow` links each file into `~/.agents/skills` and points `~/.claude/skills` there for Claude Code.
+
+Codex follows directory links but skips symlinked `SKILL.md` files. `dot stow` links `~/.codex/skills/dotfiles` directly to the repo's `home/.agents/skills`, leaving Codex's built-in skills in place. If you set `CODEX_HOME`, the link lives under `$CODEX_HOME/skills` instead. Check the link with `dot doctor` and type `$create-pr` in Codex to check discovery.
 
 To add a skill, create its directory under `home/.agents/skills/`, then run `dot stow`. For a skill from another repo, copy the skill directory without the upstream license and name the source repo and commit in the commit message.
 

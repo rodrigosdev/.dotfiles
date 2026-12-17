@@ -69,6 +69,12 @@ cmd_doctor() {
     fi
     __check_link "$HOME/${tracked#home/}" || failed=1
   done < <(git -C "$DOTFILES_DIR" ls-files home)
+  if __codex_skills_linked; then
+    __ok "$CODEX_SKILLS_LINK"
+  else
+    __bad "$CODEX_SKILLS_LINK does not link to this repo's home/.agents/skills. Run: dot stow"
+    failed=1
+  fi
   if [[ -L "$HOME/.claude/skills" && "$(readlink "$HOME/.claude/skills")" == "../.agents/skills" ]]; then
     __ok "$HOME/.claude/skills"
   else
